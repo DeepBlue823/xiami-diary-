@@ -62,41 +62,52 @@
             background: #e3eeee url("assets/winter-cover.webp") center center / cover no-repeat;
         }
         .header-copy { min-width: 0; }
-        .cover-snow { display: none; }
+        .snow-replay {
+            margin-left: 12px;
+            padding: 5px 10px;
+            border: 1px solid #aac7ca;
+            border-radius: 20px;
+            background: #f7fcfc;
+            color: var(--accent-dark);
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .cover-snow {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+        .cover-snow i {
+            position: absolute;
+            left: var(--x);
+            top: var(--start);
+            color: white;
+            font: normal 22px/1 Georgia, serif;
+            text-shadow: 0 1px 3px #547582;
+            opacity: 0;
+        }
+        .cover-snow i::before { content: "❄"; }
+        .cover-snow i:nth-child(3n) { font-size: 15px; }
+        .cover-snow i:nth-child(even) { --drift: -22px; }
+        .cover-snow.is-snowing i {
+            animation: winterFirstSnow 4.4s ease-in-out var(--delay) 2;
+        }
+        @keyframes winterFirstSnow {
+            0% { opacity: 0; transform: translate(0, -10px) rotate(-15deg); }
+            12%, 76% { opacity: .95; }
+            100% { opacity: 0; transform: translate(var(--drift, 28px), 118px) rotate(38deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cover-snow.is-snowing:not(.by-request) i { animation: none; }
+        }
         @media (prefers-reduced-motion: no-preference) {
-            .cover-snow {
-                display: block;
-                position: absolute;
-                inset: 0;
-                overflow: hidden;
-                border-radius: inherit;
-                pointer-events: none;
-            }
-            .cover-snow i {
-                position: absolute;
-                left: var(--x);
-                top: var(--start);
-                width: 5px;
-                height: 5px;
-                border-radius: 50%;
-                background: #fff;
-                box-shadow: 0 0 3px #c5dadd;
-                opacity: 0;
-                animation: winterFirstSnow 2.7s ease-out var(--delay) 1;
-            }
-            .cover-snow i:nth-child(3n) { width: 3px; height: 3px; }
-            .cover-snow i:nth-child(even) { --drift: -14px; }
-            @keyframes winterFirstSnow {
-                0% { opacity: 0; transform: translate(0, -10px); }
-                18% { opacity: .95; }
-                78% { opacity: .8; }
-                100% { opacity: 0; transform: translate(var(--drift, 18px), 84px); }
-            }
             .diary-item.expanded .preview {
-                animation: winterPageOpen 340ms cubic-bezier(.2,.7,.3,1);
+                animation: winterPageOpen 550ms cubic-bezier(.2,.7,.3,1);
             }
             @keyframes winterPageOpen {
-                from { opacity: .65; transform: translateY(6px); }
+                from { opacity: .35; transform: translateY(10px); }
                 to { opacity: 1; transform: translateY(0); }
             }
         }
@@ -287,7 +298,7 @@
             <nav aria-label="主页导航"><a href="#diary-heading">读日记</a><a href="#calendar">看日历</a></nav>
         </div>
         <header>
-            <div class="cover-snow" aria-hidden="true">
+            <div class="cover-snow is-snowing" aria-hidden="true">
                 <i style="--x:6%; --start:4%; --delay:0s"></i>
                 <i style="--x:19%; --start:12%; --delay:.35s"></i>
                 <i style="--x:31%; --start:3%; --delay:.7s"></i>
@@ -301,6 +312,7 @@
             </div>
             <div class="header-copy">
                 <span class="season-label">冬日篇</span>
+                <button class="snow-replay" type="button">看落雪</button>
                 <h1>小咪的日记本</h1>
                 <div class="header-meta">
                     <div class="date-display" id="currentDate"></div>
@@ -1450,6 +1462,12 @@
         }
 
         // 初始化
+        document.querySelector('.snow-replay').addEventListener('click', () => {
+            const snow = document.querySelector('.cover-snow');
+            const freshSnow = snow.cloneNode(true);
+            freshSnow.classList.add('by-request');
+            snow.replaceWith(freshSnow);
+        });
         if ('IntersectionObserver' in window) {
             const shortcut = document.querySelector('.calendar-shortcut');
             shortcut.hidden = true;
